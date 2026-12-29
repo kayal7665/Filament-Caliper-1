@@ -40,6 +40,7 @@
       this.lastActiveJaw = 'secondary';
       this.prevDragX = 0;
       this.prevDragY = 0;
+      this.measurement = null;
 
       this.reset();
     }
@@ -719,8 +720,15 @@
       ctx.lineWidth = isHighlighted ? 1.9 : 1.3;
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(255, ${(188 - heat * 62).toFixed(0)}, ${(100 - heat * 56).toFixed(0)}, ${(0.72 + heat * 0.28).toFixed(2)})`;
-      ctx.lineWidth = 2.6;
+      const liveMain = this.measurement ? this.measurement.live : null;
+      const leftColor =
+        liveMain && liveMain.leftContact === 'flush'
+          ? '#3dff9e'
+          : liveMain && liveMain.leftContact === 'clip'
+            ? '#ff5238'
+            : `rgba(255, ${(188 - heat * 62).toFixed(0)}, ${(100 - heat * 56).toFixed(0)}, ${(0.72 + heat * 0.28).toFixed(2)})`;
+      ctx.strokeStyle = leftColor;
+      ctx.lineWidth = liveMain && liveMain.leftContact !== 'open' ? 3.2 : 2.6;
       ctx.beginPath();
       ctx.moveTo(innerX, tipTop + 2);
       ctx.lineTo(innerX, nibBot - 7);
@@ -805,8 +813,15 @@
       ctx.lineWidth = isHighlighted ? 1.9 : 1.3;
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(255, ${(188 - heat * 62).toFixed(0)}, ${(100 - heat * 56).toFixed(0)}, ${(0.72 + heat * 0.28).toFixed(2)})`;
-      ctx.lineWidth = 2.6;
+      const live = this.measurement ? this.measurement.live : null;
+      const rightColor =
+        live && live.rightContact === 'flush'
+          ? '#3dff9e'
+          : live && live.rightContact === 'clip'
+            ? '#ff5238'
+            : `rgba(255, ${(188 - heat * 62).toFixed(0)}, ${(100 - heat * 56).toFixed(0)}, ${(0.72 + heat * 0.28).toFixed(2)})`;
+      ctx.strokeStyle = rightColor;
+      ctx.lineWidth = live && live.rightContact !== 'open' ? 3.2 : 2.6;
       ctx.beginPath();
       ctx.moveTo(innerX, tipTop + 2);
       ctx.lineTo(innerX, nibBot - 7);
@@ -848,14 +863,20 @@
       ctx.lineWidth = 0.8;
       ctx.strokeRect(vnX + 0.5, vnY + 0.5, vnW - 1, 12);
 
+      const activeVsr = live ? live.vsrDivision : -1;
       for (let i = 0; i <= 10; i++) {
         const tx = vnX + 3 + (i / 10) * (vnW - 6);
         const major = i === 0 || i === 5 || i === 10;
-        ctx.strokeStyle = major ? '#22e5ff' : 'rgba(103, 239, 255, 0.55)';
-        ctx.lineWidth = major ? 1.1 : 0.7;
+        const coincident = i === activeVsr;
+        ctx.strokeStyle = coincident
+          ? '#ffffff'
+          : major
+            ? '#22e5ff'
+            : 'rgba(103, 239, 255, 0.55)';
+        ctx.lineWidth = coincident ? 2.0 : major ? 1.1 : 0.7;
         ctx.beginPath();
         ctx.moveTo(tx, vnY + 1);
-        ctx.lineTo(tx, vnY + (major ? 9 : 6));
+        ctx.lineTo(tx, vnY + (coincident ? 11 : major ? 9 : 6));
         ctx.stroke();
       }
 

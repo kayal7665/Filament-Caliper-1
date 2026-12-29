@@ -121,7 +121,7 @@
           const blend = 1 - Math.exp(-5.4 * dt);
           p.y += (p.targetY - p.y) * blend;
           p.alpha = Math.min(1, p.alpha + dt * 3.0);
-          if (Math.abs(p.targetY - p.y) < 0.8 && p.alpha >= 0.99) {
+          if (Math.abs(p.targetY - p.y) < 1.8 && p.alpha >= 0.99) {
             p.y = p.targetY;
             p.alpha = 1;
             p.state = 'ready';

@@ -243,6 +243,10 @@
       ctx.fillRect(w - pad - 4, pad - 1, 5, 2);
       ctx.fillRect(pad - 1, h - pad - 1, 5, 2);
 
+      if (state.measurement) {
+        state.measurement.renderHUD(ctx, w, Boolean(state.logButtonHovered));
+      }
+
       if (state.mode === 'paused') {
         ctx.fillStyle = 'rgba(6, 8, 12, 0.45)';
         ctx.fillRect(0, 0, w, h);
@@ -258,16 +262,16 @@
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = 'rgba(245, 200, 145, 0.54)';
-      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillText('DRAG  •  A/D: MAIN  •  ←/→: SEC  •  W/S: ELEV Y  •  ↑/↓: SPAN  •  SHIFT: FINE  •  G: SNAP  •  SPACE: PAUSE  •  R: RESET', w - 28, h - 18);
+      ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillText('A/D: MAIN • ←/→: SEC • W/S: Y • ↑/↓: SPAN • SHIFT: FINE • G: SNAP • ENTER: LOG • R: RESET', w - 26, h - 10);
     }
 
     /**
      * Optional telemetry panel toggled with the D key.
      */
     drawDebugOverlay(ctx, state, alpha, metrics) {
-      const x = 32;
-      const y = 30;
+      const x = 26;
+      const y = state.measurement ? 128 : 30;
       const lineHeight = 18;
       const rows = [
         ['STATE', state.mode.toUpperCase()],
@@ -291,6 +295,11 @@
         rows.push(['INPUT', state.input.activeSource.toUpperCase()]);
         rows.push(['FINE', state.input.isPrecision() ? 'ON' : 'OFF']);
         rows.push(['SNAP', state.input.isSnapEnabled() ? '1.00 mm' : 'OFF']);
+      }
+      if (state.measurement) {
+        const sign = state.measurement.live.errorMm >= 0 ? '+' : '';
+        rows.push(['TRUE', `${state.measurement.live.trueWidthMm.toFixed(2)} mm`]);
+        rows.push(['ERR', `${sign}${state.measurement.live.errorMm.toFixed(2)} mm`]);
       }
 
       ctx.fillStyle = 'rgba(6, 8, 13, 0.8)';

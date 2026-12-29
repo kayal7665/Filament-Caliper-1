@@ -25,6 +25,18 @@
         if (game) game.reset();
         if (loop) loop.resetClock();
       },
+      onCommit: () => {
+        if (game) game.commitMeasurement();
+      },
+      onPointerClick: (lx, ly) => {
+        if (!game || !game.measurement) return false;
+        const btn = game.measurement.getLogButtonRect(config.canvas.width);
+        if (lx >= btn.x && lx <= btn.x + btn.w && ly >= btn.y && ly <= btn.y + btn.h) {
+          game.commitMeasurement();
+          return true;
+        }
+        return false;
+      },
     });
 
     game = new App.Game(config, renderer, input);
@@ -55,7 +67,9 @@
       config,
       renderer,
       input,
+      parts: game.parts,
       caliper: game.caliper,
+      measurement: game.measurement,
       game,
       loop,
     };

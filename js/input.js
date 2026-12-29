@@ -36,6 +36,8 @@
       this.onTogglePause = options.onTogglePause || null;
       this.onToggleDebug = options.onToggleDebug || null;
       this.onReset = options.onReset || null;
+      this.onCommit = options.onCommit || null;
+      this.onPointerClick = options.onPointerClick || null;
 
       this.heldKeys = new Set();
       this.shiftHeld = false;
@@ -150,6 +152,11 @@
         }
       } else if (code === 'KeyG') {
         this.snapEnabled = !this.snapEnabled;
+      } else if (code === 'Enter') {
+        event.preventDefault();
+        if (this.onCommit) {
+          this.onCommit();
+        }
       } else if (code === 'KeyR') {
         if (this.onReset) {
           this.onReset();
@@ -172,6 +179,10 @@
       }
       this._updatePointerPosition(event);
       this.pointer.inside = true;
+      if (this.onPointerClick && this.onPointerClick(this.pointer.x, this.pointer.y)) {
+        event.preventDefault();
+        return;
+      }
       this.pointer.down = true;
       this.pointer.dragging = true;
       this.pointer.pointerId = event.pointerId;

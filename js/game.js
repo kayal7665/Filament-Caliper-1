@@ -13,6 +13,14 @@
       this.renderer = renderer;
       this.input = input || null;
       this.caliper = App.Caliper ? new App.Caliper(config, this.input) : null;
+      this.parts = App.PartManager ? new App.PartManager(config) : null;
+      this.measurement =
+        App.MeasurementSystem && this.caliper && this.parts
+          ? new App.MeasurementSystem(config, this.caliper, this.parts)
+          : null;
+      if (this.caliper && this.measurement) {
+        this.caliper.measurement = this.measurement;
+      }
       this.reset();
     }
 
@@ -23,9 +31,20 @@
       if (this.caliper) {
         this.caliper.reset();
       }
+      if (this.parts) {
+        this.parts.reset();
+      }
+      if (this.measurement) {
+        this.measurement.reset();
+      }
       if (this.input) {
         this.input.reset();
       }
+
+      const entities = [];
+      // Render incoming parts first so the caliper jaws visually clasp around them
+      if (this.parts) entities.push(this.parts);
+      if (this.caliper) entities.push(this.caliper);
 
       this.state = {
         mode: 'running', // 'running' | 'paused'
@@ -35,10 +54,23 @@
         prevPhase: 0,
         phase: 0,
         caliper: this.caliper,
+        parts: this.parts,
+        measurement: this.measurement,
         input: this.input,
-        entities: this.caliper ? [this.caliper] : [],
+        logButtonHovered: false,
+        entities,
         effects: [],
       };
+    }
+
+    /**
+     * Commit the current vernier caliper measurement for the active incoming part.
+     */
+    commitMeasurement() {
+      if (this.state.mode === 'paused' || !this.measurement) {
+        return null;
+      }
+      return this.measurement.commitMeasurement();
     }
 
     /**
@@ -98,6 +130,22 @@
         const entity = s.entities[i];
         if (typeof entity.update === 'function') {
           entity.update(dt, s);
+        }
+      }
+
+      if (this.measurement) {
+        this.measurement.update(dt);
+        if (this.input && this.input.pointer.inside) {
+          const btn = this.measurement.getLogButtonRect(this.config.canvas.width);
+          const px = this.input.pointer.x;
+          const py = this.input.pointer.y;
+          s.logButtonHovered =
+            px >= btn.x && px <= btn.x + btn.w && py >= btn.y && py <= btn.y + btn.h;
+          if (s.logButtonHovered && !this.input.pointer.dragging) {
+            this.input.setCursor('pointer');
+          }
+        } else {
+          s.logButtonHovered = false;
         }
       }
 
