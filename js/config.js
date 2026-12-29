@@ -70,5 +70,22 @@
       springStiffness: 190, // Smooth critically-damped keyboard/wheel spring
       dragStiffness: 360, // Tighter critically-damped spring while dragging
     }),
+
+    // Incoming vacuum-tube laboratory parts
+    parts: Object.freeze({
+      spawnY: 162,
+      inspectY: 382,
+      minWidthMm: 14.0,
+      maxWidthMm: 64.0,
+      widthStepMm: 0.25, // Exact quarter-millimeter steps matching pxToMm
+    }),
+
+    // Vernier measurement tolerances & scoring
+    measurement: Object.freeze({
+      contactTolerancePx: 3.5, // Flush jaw-to-part edge window
+      perfectToleranceMm: 0.25,
+      passToleranceMm: 0.75,
+      marginalToleranceMm: 1.5,
+    }),
   });
 })(window);
