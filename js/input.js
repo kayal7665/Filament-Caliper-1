@@ -3,13 +3,27 @@
 
   const App = (global.GameApp = global.GameApp || {});
 
-  const OPEN_CODES = new Set(['ArrowRight', 'ArrowUp', 'KeyD', 'KeyW']);
-  const CLOSE_CODES = new Set(['ArrowLeft', 'ArrowDown', 'KeyA', 'KeyS']);
+  const MAIN_LEFT_CODES = new Set(['KeyA']);
+  const MAIN_RIGHT_CODES = new Set(['KeyD']);
+  const SEC_LEFT_CODES = new Set(['ArrowLeft']);
+  const SEC_RIGHT_CODES = new Set(['ArrowRight']);
+  const SPAN_OPEN_CODES = new Set(['ArrowUp', 'KeyW']);
+  const SPAN_CLOSE_CODES = new Set(['ArrowDown', 'KeyS']);
   const SHIFT_CODES = new Set(['ShiftLeft', 'ShiftRight']);
 
+  const MOVEMENT_CODES = new Set([
+    ...MAIN_LEFT_CODES,
+    ...MAIN_RIGHT_CODES,
+    ...SEC_LEFT_CODES,
+    ...SEC_RIGHT_CODES,
+    ...SPAN_OPEN_CODES,
+    ...SPAN_CLOSE_CODES,
+  ]);
+
   /**
-   * Unified mouse/pointer, wheel, and keyboard input system for controlling the caliper jaws.
-   * Tracks raw input events and exposes clean, frame-safe state consumed by the fixed game loop.
+   * Unified mouse/pointer, wheel, and keyboard input system for the vernier caliper.
+   * Supports independent control of the movable main jaw (A/D or drag), secondary jaw
+   * (Left/Right arrows or drag), symmetric aperture (Up/Down/W/S), and beam translation.
    */
   class InputSystem {
     constructor(options) {
@@ -33,6 +47,7 @@
         dragging: false,
         pointerId: null,
         dragStartX: 0,
+        dragStartY: 0,
         dragJustStarted: false,
       };
 
@@ -103,7 +118,7 @@
         return;
       }
 
-      if (OPEN_CODES.has(code) || CLOSE_CODES.has(code)) {
+      if (MOVEMENT_CODES.has(code)) {
         event.preventDefault();
         this.heldKeys.add(code);
         this.shiftHeld = Boolean(event.shiftKey) || this.shiftHeld;
@@ -152,6 +167,7 @@
       this.pointer.dragging = true;
       this.pointer.pointerId = event.pointerId;
       this.pointer.dragStartX = this.pointer.x;
+      this.pointer.dragStartY = this.pointer.y;
       this.pointer.dragJustStarted = true;
       this.shiftHeld = Boolean(event.shiftKey);
       this.activeSource = 'mouse';
@@ -210,7 +226,6 @@
 
     _onWheel(event) {
       event.preventDefault();
-      // Normalize wheel direction: scrolling up/right widens jaws, scrolling down/left closes jaws
       const raw = event.deltaY !== 0 ? -event.deltaY : event.deltaX;
       const notch = Math.max(-3, Math.min(3, raw / 100));
       this.wheelDelta += notch;
@@ -223,25 +238,44 @@
       this.reset();
     }
 
-    /**
-     * Returns net keyboard aperture direction:
-     *  +1 = open jaws, -1 = close jaws, 0 = idle (cancels out if both held).
-     */
-    getApertureDirection() {
+    _axisFromSets(negSet, posSet) {
       let dir = 0;
       for (const code of this.heldKeys) {
-        if (OPEN_CODES.has(code)) {
+        if (posSet.has(code)) {
           dir += 1;
           break;
         }
       }
       for (const code of this.heldKeys) {
-        if (CLOSE_CODES.has(code)) {
+        if (negSet.has(code)) {
           dir -= 1;
           break;
         }
       }
       return dir;
+    }
+
+    /** Independent Main Jaw direction: A (-1) / D (+1). */
+    getMainDirection() {
+      return this._axisFromSets(MAIN_LEFT_CODES, MAIN_RIGHT_CODES);
+    }
+
+    /** Independent Secondary Jaw direction: ArrowLeft (-1) / ArrowRight (+1). */
+    getSecondaryDirection() {
+      return this._axisFromSets(SEC_LEFT_CODES, SEC_RIGHT_CODES);
+    }
+
+    /** Symmetric aperture direction: S/ArrowDown (-1) / W/ArrowUp (+1). */
+    getApertureDirection() {
+      return this._axisFromSets(SPAN_CLOSE_CODES, SPAN_OPEN_CODES);
+    }
+
+    isMovingAny() {
+      return (
+        this.getMainDirection() !== 0 ||
+        this.getSecondaryDirection() !== 0 ||
+        this.getApertureDirection() !== 0
+      );
     }
 
     isPrecision() {
@@ -261,7 +295,7 @@
     }
 
     tick(dt) {
-      if (this.lastActivityTimer > 0 && !this.pointer.dragging && this.getApertureDirection() === 0) {
+      if (this.lastActivityTimer > 0 && !this.pointer.dragging && !this.isMovingAny()) {
         this.lastActivityTimer = Math.max(0, this.lastActivityTimer - dt);
         if (this.lastActivityTimer === 0) {
           this.activeSource = 'idle';

@@ -45,18 +45,24 @@
       debugDefault: false,
     }),
 
-    // Caliper jaw geometry, measurement scale, and input responsiveness
+    // Caliper beam geometry, movable main/secondary jaws, and input responsiveness
     caliper: Object.freeze({
       centerX: 640,
-      centerY: 376,
-      minGap: 24,
-      maxGap: 340,
-      initialGap: 164,
-      pxToMm: 0.25, // 1 logical px = 0.25 mm (6.00 .. 85.00 mm)
-      keyboardSpeed: 210, // px/s when holding Arrow / WASD
-      wheelStep: 12, // px per mouse wheel notch
-      fineMultiplier: 0.28, // Precision vernier speed factor while holding Shift
-      dragResponsiveness: 32,
+      beamLeft: 408,
+      beamRight: 872,
+      beamY: 499, // Vertical centerline of the main graduated beam (y = 484..514)
+      beamHeight: 30,
+      railMinX: 432,
+      railMaxX: 848,
+      minGap: 24, // Minimum jaw separation (6.00 mm)
+      maxGap: 380, // Maximum jaw separation (95.00 mm)
+      initialMainX: 558, // Left edge aligned with hero chamber glass wall
+      initialSecondaryX: 722, // Right edge aligned with hero chamber glass wall
+      pxToMm: 0.25, // 1 logical px = 0.25 mm
+      keyboardSpeed: 195, // px/s when holding keyboard controls
+      wheelStep: 10, // px per mouse wheel notch
+      fineMultiplier: 0.25, // Vernier precision multiplier while holding Shift
+      dragResponsiveness: 34,
       smoothResponsiveness: 18,
     }),
   });

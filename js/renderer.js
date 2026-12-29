@@ -257,9 +257,9 @@
       // Subtle controls hint tucked into bottom-right footer
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillStyle = 'rgba(245, 200, 145, 0.52)';
-      ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillText('DRAG / WHEEL / ARROWS / A-D: JAWS   SHIFT: FINE   SPACE: PAUSE   R: RESET   `: DEBUG', w - 30, h - 18);
+      ctx.fillStyle = 'rgba(245, 200, 145, 0.54)';
+      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillText('DRAG JAWS/BEAM  •  A/D: MAIN  •  ←/→: SEC  •  ↑/↓: SPAN  •  SHIFT: FINE  •  SPACE: PAUSE  •  R: RESET  •  `: DEBUG', w - 28, h - 18);
     }
 
     /**
@@ -281,7 +281,10 @@
       ];
 
       if (state.caliper) {
-        rows.push(['GAP', `${state.caliper.getMillimeters().toFixed(2)} mm`]);
+        rows.push(['SPAN', `${state.caliper.getMillimeters().toFixed(2)} mm`]);
+        rows.push(['MAIN', `${state.caliper.getMainMm().toFixed(2)} mm`]);
+        rows.push(['SEC', `${state.caliper.getSecondaryMm().toFixed(2)} mm`]);
+        rows.push(['JAW', (state.caliper.dragTarget || state.caliper.hoveredTarget || state.caliper.lastActiveJaw).toUpperCase()]);
       }
       if (state.input) {
         rows.push(['INPUT', state.input.activeSource.toUpperCase()]);
