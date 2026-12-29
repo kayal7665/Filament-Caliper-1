@@ -20,6 +20,7 @@
     reset() {
       this.state = {
         mode: 'running', // 'running' | 'paused'
+        prevElapsed: 0,
         elapsed: 0,
         tickCount: 0,
         prevPhase: 0,
@@ -74,6 +75,7 @@
         return;
       }
 
+      s.prevElapsed = s.elapsed;
       s.elapsed += dt;
       s.tickCount += 1;
 

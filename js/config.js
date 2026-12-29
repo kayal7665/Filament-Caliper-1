@@ -37,7 +37,7 @@
       textPrimary: '#e6edf3',
       textMuted: '#8b98a8',
       warning: '#f59e0b',
-      debugDefault: true,
+      debugDefault: false,
     }),
   });
 })(window);

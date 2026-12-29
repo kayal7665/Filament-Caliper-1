@@ -25,6 +25,9 @@
 
       this.showDebug = Boolean(config.render.debugDefault);
 
+      // Laboratory backdrop (cached static scene + live animated elements)
+      this.background = App.LabBackground ? new App.LabBackground(config) : null;
+
       // Camera transform state (ready for panning, zooming, or screen shake)
       this.camera = {
         x: 0,
@@ -104,9 +107,16 @@
     }
 
     /**
-     * Layer 1: Clear frame and paint background grid.
+     * Layer 1: Paint the 2D vacuum tube laboratory background.
      */
-    drawBackground(ctx) {
+    drawBackground(ctx, state, alpha) {
+      if (this.background) {
+        const smoothTime =
+          state.prevElapsed + (state.elapsed - state.prevElapsed) * alpha;
+        this.background.render(ctx, smoothTime, this.dpr);
+        return;
+      }
+
       const { background, gridMinor, gridMajor, gridMinorSize, gridMajorEvery } =
         this.config.render;
       const w = this.logicalWidth;
@@ -115,21 +125,7 @@
       ctx.fillStyle = background;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle radial vignette for depth
-      const vignette = ctx.createRadialGradient(
-        w * 0.5,
-        h * 0.5,
-        Math.min(w, h) * 0.2,
-        w * 0.5,
-        h * 0.5,
-        Math.max(w, h) * 0.72
-      );
-      vignette.addColorStop(0, 'rgba(56, 189, 248, 0.04)');
-      vignette.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
-      ctx.fillStyle = vignette;
-      ctx.fillRect(0, 0, w, h);
-
-      // Minor & major reference grid
+      // Fallback reference grid if background module is absent
       ctx.lineWidth = 1;
       for (let x = 0, col = 0; x <= w; x += gridMinorSize, col++) {
         ctx.strokeStyle = col % gridMajorEvery === 0 ? gridMajor : gridMinor;
@@ -168,9 +164,6 @@
           ctx.restore();
         }
       }
-
-      // Render scene-level hook (center reticle / active visual)
-      this.drawCalibrationMarker(ctx, state, alpha);
     }
 
     /**
@@ -292,6 +285,13 @@
         ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         ctx.fillText('SIMULATION PAUSED', w - 34, 30);
       }
+
+      // Subtle controls hint tucked into bottom-right footer
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillText('SPACE: PAUSE   D: DEBUG   R: RESET', w - 30, h - 18);
     }
 
     /**
