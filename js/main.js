@@ -11,8 +11,24 @@
 
     const config = App.CONFIG;
     const renderer = new App.Renderer(canvas, config);
-    const game = new App.Game(config, renderer);
-    const loop = new App.GameLoop({
+    let game = null;
+    let loop = null;
+
+    const input = new App.InputSystem({
+      canvas,
+      renderer,
+      onTogglePause: () => {
+        if (game) game.togglePause();
+      },
+      onToggleDebug: () => renderer.toggleDebug(),
+      onReset: () => {
+        if (game) game.reset();
+        if (loop) loop.resetClock();
+      },
+    });
+
+    game = new App.Game(config, renderer, input);
+    loop = new App.GameLoop({
       fixedDt: config.loop.fixedDt,
       maxFrameDt: config.loop.maxFrameDt,
       maxSubSteps: config.loop.maxSubSteps,
@@ -28,19 +44,8 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         loop.resetClock();
-      }
-    });
-
-    // Basic diagnostic keyboard shortcuts
-    window.addEventListener('keydown', (event) => {
-      if (event.code === 'Space') {
-        event.preventDefault();
-        game.togglePause();
-      } else if (event.code === 'KeyD') {
-        renderer.toggleDebug();
-      } else if (event.code === 'KeyR') {
-        game.reset();
-        loop.resetClock();
+      } else {
+        input.reset();
       }
     });
 
@@ -49,6 +54,8 @@
       canvas,
       config,
       renderer,
+      input,
+      caliper: game.caliper,
       game,
       loop,
     };

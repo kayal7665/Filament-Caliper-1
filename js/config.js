@@ -44,5 +44,20 @@
       warning: '#ff9c2a',
       debugDefault: false,
     }),
+
+    // Caliper jaw geometry, measurement scale, and input responsiveness
+    caliper: Object.freeze({
+      centerX: 640,
+      centerY: 376,
+      minGap: 24,
+      maxGap: 340,
+      initialGap: 164,
+      pxToMm: 0.25, // 1 logical px = 0.25 mm (6.00 .. 85.00 mm)
+      keyboardSpeed: 210, // px/s when holding Arrow / WASD
+      wheelStep: 12, // px per mouse wheel notch
+      fineMultiplier: 0.28, // Precision vernier speed factor while holding Shift
+      dragResponsiveness: 32,
+      smoothResponsiveness: 18,
+    }),
   });
 })(window);

@@ -257,9 +257,9 @@
       // Subtle controls hint tucked into bottom-right footer
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillStyle = 'rgba(245, 200, 145, 0.48)';
+      ctx.fillStyle = 'rgba(245, 200, 145, 0.52)';
       ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillText('SPACE: PAUSE   D: DEBUG   R: RESET', w - 30, h - 18);
+      ctx.fillText('DRAG / WHEEL / ARROWS / A-D: JAWS   SHIFT: FINE   SPACE: PAUSE   R: RESET   `: DEBUG', w - 30, h - 18);
     }
 
     /**
@@ -279,6 +279,14 @@
         ['CANVAS', `${this.logicalWidth}x${this.logicalHeight} @${this.dpr.toFixed(2)}x`],
         ['TICKS', `${state.tickCount}`],
       ];
+
+      if (state.caliper) {
+        rows.push(['GAP', `${state.caliper.getMillimeters().toFixed(2)} mm`]);
+      }
+      if (state.input) {
+        rows.push(['INPUT', state.input.activeSource.toUpperCase()]);
+        rows.push(['FINE', state.input.isPrecision() ? 'ON' : 'OFF']);
+      }
 
       ctx.fillStyle = 'rgba(6, 8, 13, 0.8)';
       ctx.strokeStyle = 'rgba(255, 140, 26, 0.45)';

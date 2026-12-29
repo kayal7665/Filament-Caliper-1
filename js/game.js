@@ -8,9 +8,11 @@
    * Keep simulation logic decoupled from DOM and requestAnimationFrame details.
    */
   class Game {
-    constructor(config, renderer) {
+    constructor(config, renderer, input) {
       this.config = config;
       this.renderer = renderer;
+      this.input = input || null;
+      this.caliper = App.Caliper ? new App.Caliper(config, this.input) : null;
       this.reset();
     }
 
@@ -18,6 +20,13 @@
      * Initialize or reset game state to defaults.
      */
     reset() {
+      if (this.caliper) {
+        this.caliper.reset();
+      }
+      if (this.input) {
+        this.input.reset();
+      }
+
       this.state = {
         mode: 'running', // 'running' | 'paused'
         prevElapsed: 0,
@@ -25,7 +34,9 @@
         tickCount: 0,
         prevPhase: 0,
         phase: 0,
-        entities: [],
+        caliper: this.caliper,
+        input: this.input,
+        entities: this.caliper ? [this.caliper] : [],
         effects: [],
       };
     }
