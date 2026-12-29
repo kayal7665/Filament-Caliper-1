@@ -25,18 +25,23 @@
       metricsSampleWindow: 0.5, // Seconds between FPS/UPS smoothing updates
     }),
 
-    // Rendering defaults and color tokens
+    // Rendering defaults and tungsten-glow industrial color tokens
     render: Object.freeze({
-      background: '#11161f',
-      gridMinor: 'rgba(148, 163, 184, 0.06)',
-      gridMajor: 'rgba(148, 163, 184, 0.14)',
+      background: '#080a0f',
+      gridMinor: 'rgba(148, 163, 184, 0.05)',
+      gridMajor: 'rgba(255, 140, 26, 0.12)',
       gridMinorSize: 32,
       gridMajorEvery: 4, // Every 4th line (128px)
-      accent: '#38bdf8',
-      accentSoft: 'rgba(56, 189, 248, 0.18)',
-      textPrimary: '#e6edf3',
-      textMuted: '#8b98a8',
-      warning: '#f59e0b',
+      accent: '#ff8c1a',
+      accentHot: '#ffd485',
+      accentDeep: '#ff4d00',
+      accentSoft: 'rgba(255, 140, 26, 0.22)',
+      neonCyan: '#22e5ff',
+      neonTeal: '#2dd4bf',
+      neonMint: '#3dff9e',
+      textPrimary: '#f5ede0',
+      textMuted: '#8a94a6',
+      warning: '#ff9c2a',
       debugDefault: false,
     }),
   });

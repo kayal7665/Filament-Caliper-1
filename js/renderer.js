@@ -167,70 +167,6 @@
     }
 
     /**
-     * Minimal live marker proving fixed-timestep updates and frame interpolation.
-     * Replace or remove once gameplay entities are added.
-     */
-    drawCalibrationMarker(ctx, state, alpha) {
-      const { accent, accentSoft, textPrimary, textMuted } = this.config.render;
-      const cx = this.logicalWidth * 0.5;
-      const cy = this.logicalHeight * 0.5;
-
-      const prevPhase = state.prevPhase;
-      const currPhase = state.phase;
-      const smoothPhase = prevPhase + (currPhase - prevPhase) * alpha;
-      const pulse = 0.5 + 0.5 * Math.sin(smoothPhase * 2);
-
-      // Outer rotating arc
-      const outerRadius = 72 + pulse * 6;
-      ctx.strokeStyle = accentSoft;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, outerRadius, smoothPhase, smoothPhase + Math.PI * 0.45);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(
-        cx,
-        cy,
-        outerRadius,
-        smoothPhase + Math.PI,
-        smoothPhase + Math.PI * 1.45
-      );
-      ctx.stroke();
-
-      // Center crosshair
-      const tick = 14;
-      ctx.strokeStyle = textPrimary;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(cx - tick, cy);
-      ctx.lineTo(cx + tick, cy);
-      ctx.moveTo(cx, cy - tick);
-      ctx.lineTo(cx, cy + tick);
-      ctx.stroke();
-
-      // Title / status readout
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = textPrimary;
-      ctx.font = '600 22px ui-sans-serif, system-ui, sans-serif';
-      ctx.fillText('FILAMENT CALIPER', cx, cy + 124);
-
-      ctx.fillStyle = textMuted;
-      ctx.font = '500 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      const statusLabel =
-        state.mode === 'paused'
-          ? 'PAUSED  •  PRESS SPACE TO RESUME'
-          : 'LOOP ACTIVE  •  SPACE: PAUSE   D: DEBUG   R: RESET';
-      ctx.fillText(statusLabel, cx, cy + 152);
-    }
-
-    /**
      * Layer 3: Particles, lighting passes, or screen-space effects.
      */
     drawEffects(ctx, state, alpha) {
@@ -242,19 +178,43 @@
           ctx.restore();
         }
       }
+
+      // Subtle atmospheric tungsten-glow post grade (faint warm core wash + micro scanlines)
+      const w = this.logicalWidth;
+      const h = this.logicalHeight;
+
+      const grade = ctx.createRadialGradient(
+        w * 0.5,
+        h * 0.52,
+        h * 0.18,
+        w * 0.5,
+        h * 0.5,
+        w * 0.65
+      );
+      grade.addColorStop(0, 'rgba(255, 130, 28, 0.05)');
+      grade.addColorStop(0.6, 'rgba(0, 0, 0, 0)');
+      grade.addColorStop(1, 'rgba(2, 6, 12, 0.28)');
+      ctx.fillStyle = grade;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.06)';
+      for (let y = 0; y < h; y += 3) {
+        ctx.fillRect(0, y, w, 1);
+      }
     }
 
     /**
      * Layer 4: Screen-space HUD and state overlays.
      */
     drawHUD(ctx, state) {
-      // Subtle frame corner brackets
+      // Industrial corner brackets with tungsten-orange & neon-cyan micro ticks
       const pad = 20;
-      const len = 18;
+      const len = 20;
       const w = this.logicalWidth;
       const h = this.logicalHeight;
+      const { accent, neonCyan, warning } = this.config.render;
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       // Top-left
@@ -275,13 +235,21 @@
       ctx.lineTo(w - pad, h - pad - len);
       ctx.stroke();
 
+      // Subtle glowing tip accents
+      ctx.fillStyle = accent;
+      ctx.fillRect(pad - 1, pad - 1, 5, 2);
+      ctx.fillRect(w - pad - 4, h - pad - 1, 5, 2);
+      ctx.fillStyle = neonCyan;
+      ctx.fillRect(w - pad - 4, pad - 1, 5, 2);
+      ctx.fillRect(pad - 1, h - pad - 1, 5, 2);
+
       if (state.mode === 'paused') {
-        ctx.fillStyle = 'rgba(11, 14, 19, 0.38)';
+        ctx.fillStyle = 'rgba(6, 8, 12, 0.45)';
         ctx.fillRect(0, 0, w, h);
 
         ctx.textAlign = 'right';
         ctx.textBaseline = 'top';
-        ctx.fillStyle = this.config.render.warning;
+        ctx.fillStyle = warning;
         ctx.font = '700 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
         ctx.fillText('SIMULATION PAUSED', w - 34, 30);
       }
@@ -289,7 +257,7 @@
       // Subtle controls hint tucked into bottom-right footer
       ctx.textAlign = 'right';
       ctx.textBaseline = 'bottom';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.fillStyle = 'rgba(245, 200, 145, 0.48)';
       ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.fillText('SPACE: PAUSE   D: DEBUG   R: RESET', w - 30, h - 18);
     }
@@ -301,32 +269,39 @@
       const x = 32;
       const y = 30;
       const lineHeight = 18;
-      const lines = [
-        `STATE   ${state.mode.toUpperCase()}`,
-        `FPS     ${metrics.fps.toFixed(1)}`,
-        `UPS     ${metrics.ups.toFixed(1)}`,
-        `DT      ${(metrics.frameDt * 1000).toFixed(2)} ms`,
-        `ALPHA   ${alpha.toFixed(2)}`,
-        `TIME    ${state.elapsed.toFixed(2)} s`,
-        `CANVAS  ${this.logicalWidth}x${this.logicalHeight} @${this.dpr.toFixed(2)}x`,
-        `TICKS   ${state.tickCount}`,
+      const rows = [
+        ['STATE', state.mode.toUpperCase()],
+        ['FPS', metrics.fps.toFixed(1)],
+        ['UPS', metrics.ups.toFixed(1)],
+        ['DT', `${(metrics.frameDt * 1000).toFixed(2)} ms`],
+        ['ALPHA', alpha.toFixed(2)],
+        ['TIME', `${state.elapsed.toFixed(2)} s`],
+        ['CANVAS', `${this.logicalWidth}x${this.logicalHeight} @${this.dpr.toFixed(2)}x`],
+        ['TICKS', `${state.tickCount}`],
       ];
 
-      ctx.fillStyle = 'rgba(11, 14, 19, 0.72)';
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
+      ctx.fillStyle = 'rgba(6, 8, 13, 0.8)';
+      ctx.strokeStyle = 'rgba(255, 140, 26, 0.45)';
       ctx.lineWidth = 1;
-      const boxWidth = 212;
-      const boxHeight = lines.length * lineHeight + 18;
+      const boxWidth = 224;
+      const boxHeight = rows.length * lineHeight + 18;
       ctx.fillRect(x, y, boxWidth, boxHeight);
       ctx.strokeRect(x + 0.5, y + 0.5, boxWidth - 1, boxHeight - 1);
+
+      // Top tungsten accent rule
+      ctx.fillStyle = this.config.render.accent;
+      ctx.fillRect(x, y, boxWidth, 2);
 
       ctx.textAlign = 'left';
       ctx.textBaseline = 'top';
       ctx.font = '500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillStyle = this.config.render.textPrimary;
 
-      for (let i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], x + 12, y + 10 + i * lineHeight);
+      for (let i = 0; i < rows.length; i++) {
+        const ry = y + 11 + i * lineHeight;
+        ctx.fillStyle = this.config.render.accentHot;
+        ctx.fillText(rows[i][0], x + 12, ry);
+        ctx.fillStyle = this.config.render.neonCyan;
+        ctx.fillText(rows[i][1], x + 78, ry);
       }
     }
 
