@@ -45,12 +45,15 @@
       debugDefault: false,
     }),
 
-    // Caliper beam geometry, movable main/secondary jaws, and input responsiveness
+    // Caliper beam geometry, 2-axis travel bounds, spring feel, and precision snap
     caliper: Object.freeze({
       centerX: 640,
       beamLeft: 408,
       beamRight: 872,
-      beamY: 499, // Vertical centerline of the main graduated beam (y = 484..514)
+      beamY: 499, // Default vertical centerline of the main graduated beam
+      initialBeamY: 499,
+      minBeamY: 442, // Highest vertical carriage position
+      maxBeamY: 540, // Lowest vertical carriage position (keeps lower horns above floor y=612)
       beamHeight: 30,
       railMinX: 432,
       railMaxX: 848,
@@ -59,11 +62,13 @@
       initialMainX: 558, // Left edge aligned with hero chamber glass wall
       initialSecondaryX: 722, // Right edge aligned with hero chamber glass wall
       pxToMm: 0.25, // 1 logical px = 0.25 mm
-      keyboardSpeed: 195, // px/s when holding keyboard controls
+      keyboardSpeed: 195, // px/s horizontal jaw movement
+      verticalSpeed: 135, // px/s vertical beam/jaw movement
       wheelStep: 10, // px per mouse wheel notch
       fineMultiplier: 0.25, // Vernier precision multiplier while holding Shift
-      dragResponsiveness: 34,
-      smoothResponsiveness: 18,
+      snapStepPx: 4, // 4 px = 1.00 mm exact snap grid (toggled with G)
+      springStiffness: 190, // Smooth critically-damped keyboard/wheel spring
+      dragStiffness: 360, // Tighter critically-damped spring while dragging
     }),
   });
 })(window);

@@ -7,8 +7,10 @@
   const MAIN_RIGHT_CODES = new Set(['KeyD']);
   const SEC_LEFT_CODES = new Set(['ArrowLeft']);
   const SEC_RIGHT_CODES = new Set(['ArrowRight']);
-  const SPAN_OPEN_CODES = new Set(['ArrowUp', 'KeyW']);
-  const SPAN_CLOSE_CODES = new Set(['ArrowDown', 'KeyS']);
+  const SPAN_OPEN_CODES = new Set(['ArrowUp']);
+  const SPAN_CLOSE_CODES = new Set(['ArrowDown']);
+  const VERT_UP_CODES = new Set(['KeyW']);
+  const VERT_DOWN_CODES = new Set(['KeyS']);
   const SHIFT_CODES = new Set(['ShiftLeft', 'ShiftRight']);
 
   const MOVEMENT_CODES = new Set([
@@ -18,6 +20,8 @@
     ...SEC_RIGHT_CODES,
     ...SPAN_OPEN_CODES,
     ...SPAN_CLOSE_CODES,
+    ...VERT_UP_CODES,
+    ...VERT_DOWN_CODES,
   ]);
 
   /**
@@ -35,7 +39,9 @@
 
       this.heldKeys = new Set();
       this.shiftHeld = false;
+      this.snapEnabled = false;
       this.wheelDelta = 0;
+      this.wheelAlt = false;
       this.activeSource = 'idle'; // 'idle' | 'mouse' | 'keyboard' | 'wheel'
       this.lastActivityTimer = 0;
 
@@ -96,6 +102,7 @@
       this.heldKeys.clear();
       this.shiftHeld = false;
       this.wheelDelta = 0;
+      this.wheelAlt = false;
       this.pointer.down = false;
       this.pointer.dragging = false;
       this.pointer.pointerId = null;
@@ -141,6 +148,8 @@
         if (this.onToggleDebug) {
           this.onToggleDebug();
         }
+      } else if (code === 'KeyG') {
+        this.snapEnabled = !this.snapEnabled;
       } else if (code === 'KeyR') {
         if (this.onReset) {
           this.onReset();
@@ -229,6 +238,7 @@
       const raw = event.deltaY !== 0 ? -event.deltaY : event.deltaX;
       const notch = Math.max(-3, Math.min(3, raw / 100));
       this.wheelDelta += notch;
+      this.wheelAlt = Boolean(event.altKey);
       this.shiftHeld = Boolean(event.shiftKey);
       this.activeSource = 'wheel';
       this.lastActivityTimer = 0.6;
@@ -265,21 +275,43 @@
       return this._axisFromSets(SEC_LEFT_CODES, SEC_RIGHT_CODES);
     }
 
-    /** Symmetric aperture direction: S/ArrowDown (-1) / W/ArrowUp (+1). */
+    /** Symmetric aperture direction: ArrowDown (-1) / ArrowUp (+1). */
     getApertureDirection() {
       return this._axisFromSets(SPAN_CLOSE_CODES, SPAN_OPEN_CODES);
+    }
+
+    /** Vertical caliper elevation direction: W (-1 up) / S (+1 down). */
+    getVerticalDirection() {
+      return this._axisFromSets(VERT_UP_CODES, VERT_DOWN_CODES);
     }
 
     isMovingAny() {
       return (
         this.getMainDirection() !== 0 ||
         this.getSecondaryDirection() !== 0 ||
-        this.getApertureDirection() !== 0
+        this.getApertureDirection() !== 0 ||
+        this.getVerticalDirection() !== 0
       );
     }
 
     isPrecision() {
       return this.shiftHeld;
+    }
+
+    isSnapEnabled() {
+      return this.snapEnabled;
+    }
+
+    toggleSnap() {
+      this.snapEnabled = !this.snapEnabled;
+      return this.snapEnabled;
+    }
+
+    consumeWheel() {
+      const payload = { delta: this.wheelDelta, alt: this.wheelAlt };
+      this.wheelDelta = 0;
+      this.wheelAlt = false;
+      return payload;
     }
 
     consumeWheelDelta() {

@@ -259,7 +259,7 @@
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = 'rgba(245, 200, 145, 0.54)';
       ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-      ctx.fillText('DRAG JAWS/BEAM  •  A/D: MAIN  •  ←/→: SEC  •  ↑/↓: SPAN  •  SHIFT: FINE  •  SPACE: PAUSE  •  R: RESET  •  `: DEBUG', w - 28, h - 18);
+      ctx.fillText('DRAG  •  A/D: MAIN  •  ←/→: SEC  •  W/S: ELEV Y  •  ↑/↓: SPAN  •  SHIFT: FINE  •  G: SNAP  •  SPACE: PAUSE  •  R: RESET', w - 28, h - 18);
     }
 
     /**
@@ -284,11 +284,13 @@
         rows.push(['SPAN', `${state.caliper.getMillimeters().toFixed(2)} mm`]);
         rows.push(['MAIN', `${state.caliper.getMainMm().toFixed(2)} mm`]);
         rows.push(['SEC', `${state.caliper.getSecondaryMm().toFixed(2)} mm`]);
+        rows.push(['ELEV Y', `${state.caliper.getElevationMm().toFixed(2)} mm`]);
         rows.push(['JAW', (state.caliper.dragTarget || state.caliper.hoveredTarget || state.caliper.lastActiveJaw).toUpperCase()]);
       }
       if (state.input) {
         rows.push(['INPUT', state.input.activeSource.toUpperCase()]);
         rows.push(['FINE', state.input.isPrecision() ? 'ON' : 'OFF']);
+        rows.push(['SNAP', state.input.isSnapEnabled() ? '1.00 mm' : 'OFF']);
       }
 
       ctx.fillStyle = 'rgba(6, 8, 13, 0.8)';
